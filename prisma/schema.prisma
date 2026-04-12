@@ -1,0 +1,154 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tenant {
+  id            String   @id @default(cuid())
+  name          String
+  slug          String   @unique
+  domain        String?  @unique
+  plan          String   @default("starter")
+  isActive      Boolean  @default(true)
+  settings      Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  users         User[]
+  products      Product[]
+  inventory     Inventory[]
+  reservations  Reservation[]
+  customers     Customer[]
+  payments      Payment[]
+}
+
+model User {
+  id            String   @id @default(cuid())
+  email         String
+  password      String
+  firstName     String
+  lastName      String
+  role          String   @default("staff")
+  isActive      Boolean  @default(true)
+  refreshToken  String?
+  tenantId      String
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+
+  @@unique([email, tenantId])
+}
+
+model Product {
+  id            String   @id @default(cuid())
+  tenantId      String
+  name          String
+  sku           String
+  description   String?
+  categoryId    String?
+  basePrice     Float    @default(0)
+  dailyRate     Float    @default(0)
+  weeklyRate    Float    @default(0)
+  monthlyRate   Float    @default(0)
+  available     Boolean  @default(true)
+  images        String[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+  inventoryItems Inventory[]
+  reservationItems ReservationItem[]
+
+  @@unique([sku, tenantId])
+}
+
+model Inventory {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  productId           String
+  serialNumber        String?
+  condition           String   @default("good")
+  totalQuantity       Int      @default(0)
+  availableQuantity   Int      @default(0)
+  reservedQuantity    Int      @default(0)
+  location            String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  tenant     Tenant   @relation(fields: [tenantId], references: [id])
+  product    Product  @relation(fields: [productId], references: [id])
+}
+
+model Customer {
+  id            String   @id @default(cuid())
+  tenantId      String
+  name          String
+  email         String?
+  phone         String?
+  address       String?
+  creditLimit   Float    @default(0)
+  notes         String?
+  tags          String[]
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+  reservations  Reservation[]
+}
+
+model Reservation {
+  id              String   @id @default(cuid())
+  tenantId        String
+  customerId      String
+  status          String   @default("draft")
+  startDate       DateTime
+  endDate         DateTime
+  allDayCheckin   Boolean  @default(false)
+  notes           String?
+  subtotal        Float    @default(0)
+  discountAmount  Float    @default(0)
+  taxAmount       Float    @default(0)
+  totalAmount     Float    @default(0)
+  depositAmount   Float    @default(0)
+  depositPaid     Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  tenant    Tenant    @relation(fields: [tenantId], references: [id])
+  customer  Customer  @relation(fields: [customerId], references: [id])
+  items     ReservationItem[]
+  payments  Payment[]
+}
+
+model ReservationItem {
+  id             String   @id @default(cuid())
+  reservationId  String
+  productId      String
+  quantity       Int      @default(1)
+  unitPrice      Float
+  totalPrice     Float
+  notes          String?
+
+  reservation  Reservation @relation(fields: [reservationId], references: [id])
+  product      Product     @relation(fields: [productId], references: [id])
+}
+
+model Payment {
+  id             String   @id @default(cuid())
+  tenantId       String
+  reservationId  String
+  amount         Float
+  method         String
+  status         String   @default("pending")
+  reference      String?
+  notes          String?
+  createdAt      DateTime @default(now())
+
+  tenant      Tenant      @relation(fields: [tenantId], references: [id])
+  reservation Reservation @relation(fields: [reservationId], references: [id])
+}
