@@ -14,6 +14,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { ProductsModule } from './modules/products/products.module';
 import { CategoriesModule } from './modules/categories/categories.module';
+import { HealthModule } from './modules/health/health.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import { ReservationsModule } from './modules/reservations/reservations.module';
@@ -48,6 +49,7 @@ import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter'
     UsersModule,
     ProductsModule,
     CategoriesModule,
+    HealthModule,
     InventoryModule,
     CustomersModule,
     ReservationsModule,
