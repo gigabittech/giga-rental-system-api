@@ -13,6 +13,7 @@ import { TenantModule } from './modules/tenant/tenant.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { ProductsModule } from './modules/products/products.module';
+import { CategoriesModule } from './modules/categories/categories.module';
 import { InventoryModule } from './modules/inventory/inventory.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import { ReservationsModule } from './modules/reservations/reservations.module';
@@ -46,6 +47,7 @@ import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter'
     AuthModule,
     UsersModule,
     ProductsModule,
+    CategoriesModule,
     InventoryModule,
     CustomersModule,
     ReservationsModule,
