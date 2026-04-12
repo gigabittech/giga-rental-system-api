@@ -1,7 +1,6 @@
-import { Injectable, NestMiddleware, Logger } from '@nestjs/common';
+import { Injectable, NestMiddleware, UnauthorizedException, Logger } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
 import { PrismaService } from '../../prisma/prisma.service';
-import { TenantNotFoundException } from '../exceptions/tenant-not-found.exception';
 
 @Injectable()
 export class TenantMiddleware implements NestMiddleware {
@@ -34,17 +33,17 @@ export class TenantMiddleware implements NestMiddleware {
         });
 
         if (!tenant) {
-          throw new TenantNotFoundException(tenantIdOrSlug);
+          throw new UnauthorizedException('Tenant not found');
         }
 
         if (!tenant.isActive) {
-          throw new TenantNotFoundException(tenantIdOrSlug);
+          throw new UnauthorizedException('Tenant is inactive');
         }
 
         (req as any).tenant = tenant;
       } catch (error) {
         this.logger.error(`Error resolving tenant: ${tenantIdOrSlug}`, error);
-        throw new TenantNotFoundException(tenantIdOrSlug);
+        throw new UnauthorizedException('Invalid tenant configuration');
       }
     } else {
       // If no tenant is provided, we might be in an overarching admin context
