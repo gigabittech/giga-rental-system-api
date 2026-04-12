@@ -20,10 +20,29 @@ model Tenant {
 
   users         User[]
   products      Product[]
+  categories    Category[]
   inventory     Inventory[]
   reservations  Reservation[]
   customers     Customer[]
   payments      Payment[]
+}
+
+model Category {
+  id            String   @id @default(cuid())
+  tenantId      String
+  name          String
+  description   String?
+  parentId      String?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tenant        Tenant     @relation(fields: [tenantId], references: [id])
+  products      Product[]
+  parent        Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children      Category[] @relation("CategoryHierarchy")
+
+  @@unique([name, tenantId])
 }
 
 model User {
@@ -60,7 +79,8 @@ model Product {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  tenant        Tenant   @relation(fields: [tenantId], references: [id])
+  tenant        Tenant     @relation(fields: [tenantId], references: [id])
+  category      Category?  @relation(fields: [categoryId], references: [id])
   inventoryItems Inventory[]
   reservationItems ReservationItem[]
 
