@@ -12,7 +12,9 @@ export class TenantContextService {
   getTenantId(): string {
     const tenantId = this.als.getStore();
     if (!tenantId) {
-      throw new UnauthorizedException('Tenant context not found. Ensure request goes through tenant middleware.');
+      throw new UnauthorizedException(
+        'Tenant context not found. Ensure request goes through tenant middleware.',
+      );
     }
     return tenantId;
   }

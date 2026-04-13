@@ -6,7 +6,10 @@ import { Request } from 'express';
 import { PrismaService } from '../../../prisma/prisma.service';
 
 @Injectable()
-export class JwtRefreshStrategy extends PassportStrategy(Strategy, 'jwt-refresh') {
+export class JwtRefreshStrategy extends PassportStrategy(
+  Strategy,
+  'jwt-refresh',
+) {
   constructor(
     private configService: ConfigService,
     private prisma: PrismaService,
@@ -29,7 +32,7 @@ export class JwtRefreshStrategy extends PassportStrategy(Strategy, 'jwt-refresh'
       where: { id: payload.sub },
     });
 
-    if (!user || (!user.refreshToken)) {
+    if (!user || !user.refreshToken) {
       throw new UnauthorizedException();
     }
 

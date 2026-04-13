@@ -7,6 +7,7 @@ import appConfig from './config/app.config';
 import databaseConfig from './config/database.config';
 import jwtConfig from './config/jwt.config';
 import redisConfig from './config/redis.config';
+import { validateEnvironment } from './config/env.validation';
 
 import { PrismaModule } from './prisma/prisma.module';
 import { TenantModule } from './modules/tenant/tenant.module';
@@ -17,6 +18,7 @@ import { InventoryModule } from './modules/inventory/inventory.module';
 import { CustomersModule } from './modules/customers/customers.module';
 import { ReservationsModule } from './modules/reservations/reservations.module';
 import { PaymentsModule } from './modules/payments/payments.module';
+import { HealthModule } from './modules/health/health.module';
 
 import { TenantMiddleware } from './common/middleware/tenant.middleware';
 import { TenantInterceptor } from './common/interceptors/tenant.interceptor';
@@ -29,6 +31,7 @@ import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter'
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
+      validate: validateEnvironment,
       load: [appConfig, databaseConfig, jwtConfig, redisConfig],
     }),
     BullModule.forRootAsync({
@@ -50,6 +53,7 @@ import { PrismaExceptionFilter } from './common/filters/prisma-exception.filter'
     CustomersModule,
     ReservationsModule,
     PaymentsModule,
+    HealthModule,
   ],
   providers: [
     {

@@ -13,12 +13,12 @@ export class InventoryService {
 
   async create(createInventoryDto: CreateInventoryDto) {
     const tenantId = this.tenantContext.getTenantId();
-    
+
     // Validate product exists in tenant
     const product = await this.prisma.product.findUnique({
       where: { id: createInventoryDto.productId },
     });
-    
+
     if (!product || product.tenantId !== tenantId) {
       throw new NotFoundException('Product not found in this tenant');
     }

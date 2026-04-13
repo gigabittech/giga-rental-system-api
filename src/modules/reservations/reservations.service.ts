@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreateReservationDto } from './dto/create-reservation.dto';
 import { UpdateReservationDto } from './dto/update-reservation.dto';
@@ -29,7 +33,9 @@ export class ReservationsService {
       });
 
       if (!inventory || inventory.availableQuantity < item.quantity) {
-        throw new BadRequestException(`Product ${item.productId} is not available in requested quantity`);
+        throw new BadRequestException(
+          `Product ${item.productId} is not available in requested quantity`,
+        );
       }
     }
 
@@ -135,7 +141,9 @@ export class ReservationsService {
         });
 
         if (!inventory || inventory.availableQuantity < item.quantity) {
-          throw new BadRequestException(`Insufficient inventory for product ${item.productId}`);
+          throw new BadRequestException(
+            `Insufficient inventory for product ${item.productId}`,
+          );
         }
 
         await tx.inventory.update({
@@ -158,8 +166,13 @@ export class ReservationsService {
     const tenantId = this.tenantContext.getTenantId();
     const reservation = await this.findOne(id);
 
-    if (reservation.status === 'cancelled' || reservation.status === 'completed') {
-       throw new BadRequestException('Completed or already cancelled reservations cannot be cancelled');
+    if (
+      reservation.status === 'cancelled' ||
+      reservation.status === 'completed'
+    ) {
+      throw new BadRequestException(
+        'Completed or already cancelled reservations cannot be cancelled',
+      );
     }
 
     return this.prisma.$transaction(async (tx) => {
@@ -194,11 +207,13 @@ export class ReservationsService {
     const reservation = await this.findOne(id);
 
     if (reservation.status !== 'active') {
-       throw new BadRequestException('Only active reservations can be completed');
+      throw new BadRequestException(
+        'Only active reservations can be completed',
+      );
     }
 
     return this.prisma.$transaction(async (tx) => {
-      // Release reservation hold but don't restore available if it's consumed? 
+      // Release reservation hold but don't restore available if it's consumed?
       // Traditional equipment rental: item comes back, so release back to available.
       for (const item of reservation.items) {
         const inventory = await tx.inventory.findFirst({

@@ -1,3 +1,81 @@
+# Giga Rental System API (Phase 0 Baseline)
+
+NestJS + Prisma backend for the multi-tenant Giga Rental System.
+
+## Prerequisites
+
+- Node.js 20+
+- npm 10+
+- PostgreSQL 14+
+- Redis 7+
+
+## Local Setup
+
+1. Install dependencies:
+   ```bash
+   npm install
+   ```
+2. Copy env template:
+   ```bash
+   cp .env.example .env
+   ```
+3. Update `.env` values for your local DB/Redis/JWT secrets.
+4. Run Prisma migration:
+   ```bash
+   npm run db:migrate
+   ```
+5. Seed baseline tenant + admin user:
+   ```bash
+   npm run db:seed
+   ```
+
+## Run
+
+```bash
+# watch mode
+npm run start:dev
+
+# production build + run
+npm run build
+npm run start:prod
+```
+
+## Phase 0 Verification
+
+```bash
+# code quality
+npm run lint
+npm run build
+
+# health checks (after start:dev)
+curl http://localhost:8000/api/v1/health
+curl http://localhost:8000/api/v1/health/app
+curl http://localhost:8000/api/v1/health/db
+curl http://localhost:8000/api/v1/health/redis
+```
+
+## Swagger
+
+- URL: `http://localhost:8000/api/docs`
+- Generated from decorators at bootstrap in `src/main.ts`.
+
+## Environment Variables
+
+Key variables from `.env.example`:
+
+- App: `NODE_ENV`, `APP_NAME`, `LOG_LEVEL`, `PORT`, `API_PREFIX`, `SWAGGER_PATH`, `FRONTEND_URL`
+- Database: `DATABASE_URL`
+- Redis: `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`
+- JWT: `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `JWT_ACCESS_EXPIRES`, `JWT_REFRESH_EXPIRES`
+- Security: `BCRYPT_ROUNDS`
+
+## Seed Data
+
+Current seed creates/updates:
+
+- Tenant slug: `demo-rentals`
+- Admin email: `admin@gigarental.local`
+- Admin password: `Admin123!` (change immediately in non-local environments)
 <p align="center">
   <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
 </p>

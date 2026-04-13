@@ -1,4 +1,9 @@
-import { ExceptionFilter, Catch, ArgumentsHost, HttpStatus } from '@nestjs/common';
+import {
+  ExceptionFilter,
+  Catch,
+  ArgumentsHost,
+  HttpStatus,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 import { Response } from 'express';
 import { ResponseHelper } from '../utils/response.helper';
@@ -29,8 +34,6 @@ export class PrismaExceptionFilter implements ExceptionFilter {
         break;
     }
 
-    response
-      .status(status)
-      .json(ResponseHelper.error(code, message));
+    response.status(status).json(ResponseHelper.error(code, message));
   }
 }

@@ -1,4 +1,8 @@
-import { Injectable, UnauthorizedException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  ConflictException,
+} from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
@@ -20,7 +24,9 @@ export class AuthService {
     const { email, password, firstName, lastName, tenantName } = registerDto;
 
     // Create default tenant if not provided, or use provided
-    const slug = tenantName ? tenantName.toLowerCase().replace(/[^a-z0-9]/g, '-') : `tenant-${Date.now()}`;
+    const slug = tenantName
+      ? tenantName.toLowerCase().replace(/[^a-z0-9]/g, '-')
+      : `tenant-${Date.now()}`;
     const name = tenantName || 'My Default Tenant';
 
     let tenant = await this.prisma.tenant.findUnique({ where: { slug } });
@@ -38,7 +44,9 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new ConflictException('User with this email already exists in this tenant');
+      throw new ConflictException(
+        'User with this email already exists in this tenant',
+      );
     }
 
     const hashedPassword = await bcrypt.hash(
@@ -64,17 +72,20 @@ export class AuthService {
     let tenantId = currentTenantId;
 
     if (!tenantId) {
-       // if they didn't pass a tenant context via header/subdomain, login dto might have it
-       // for broader scope, we might need them to specify which tenant they are logging into if they belong to many
-       // here we assume loginDto provides it, or we find first user by email
-       const users = await this.prisma.user.findMany({ where: { email: loginDto.email }});
-       if (users.length === 0) throw new UnauthorizedException('Invalid credentials');
-       
-       if (users.length === 1) {
-         tenantId = users[0].tenantId;
-       } else {
-         throw new UnauthorizedException('Please specify workspace to login');
-       }
+      // if they didn't pass a tenant context via header/subdomain, login dto might have it
+      // for broader scope, we might need them to specify which tenant they are logging into if they belong to many
+      // here we assume loginDto provides it, or we find first user by email
+      const users = await this.prisma.user.findMany({
+        where: { email: loginDto.email },
+      });
+      if (users.length === 0)
+        throw new UnauthorizedException('Invalid credentials');
+
+      if (users.length === 1) {
+        tenantId = users[0].tenantId;
+      } else {
+        throw new UnauthorizedException('Please specify workspace to login');
+      }
     }
 
     const user = await this.prisma.user.findUnique({
@@ -88,10 +99,15 @@ export class AuthService {
     });
 
     if (!user || !user.isActive || !user.tenant.isActive) {
-      throw new UnauthorizedException('Invalid credentials or inactive account');
+      throw new UnauthorizedException(
+        'Invalid credentials or inactive account',
+      );
     }
 
-    const isPasswordValid = await bcrypt.compare(loginDto.password, user.password);
+    const isPasswordValid = await bcrypt.compare(
+      loginDto.password,
+      user.password,
+    );
 
     if (!isPasswordValid) {
       throw new UnauthorizedException('Invalid credentials');
@@ -109,7 +125,10 @@ export class AuthService {
       throw new UnauthorizedException('Access Denied');
     }
 
-    const refreshTokenMatches = await bcrypt.compare(refreshToken, user.refreshToken);
+    const refreshTokenMatches = await bcrypt.compare(
+      refreshToken,
+      user.refreshToken,
+    );
 
     if (!refreshTokenMatches) {
       throw new UnauthorizedException('Access Denied');
@@ -126,7 +145,11 @@ export class AuthService {
     return true;
   }
 
-  private async generateTokens(userId: string, email: string, tenantId: string) {
+  private async generateTokens(
+    userId: string,
+    email: string,
+    tenantId: string,
+  ) {
     const payload = { sub: userId, email, tenantId };
 
     const [accessToken, refreshToken] = await Promise.all([
@@ -166,9 +189,9 @@ export class AuthService {
             id: true,
             slug: true,
             name: true,
-          }
-        }
-      }
+          },
+        },
+      },
     });
 
     if (!user) {
@@ -177,14 +200,47 @@ export class AuthService {
 
     // We patch permissions to match frontend expectation
     const permissionsMap = {
-      admin: ['products:read', 'products:write', 'products:delete', 'inventory:read', 'inventory:write', 'reservations:read', 'reservations:write', 'reservations:delete', 'customers:read', 'customers:write', 'customers:delete', 'reports:read', 'settings:read', 'settings:write', 'users:read', 'users:write'],
-      manager: ['products:read', 'products:write', 'inventory:read', 'inventory:write', 'reservations:read', 'reservations:write', 'customers:read', 'customers:write', 'reports:read'],
-      staff: ['products:read', 'inventory:read', 'reservations:read', 'reservations:write', 'customers:read'],
-    }
+      admin: [
+        'products:read',
+        'products:write',
+        'products:delete',
+        'inventory:read',
+        'inventory:write',
+        'reservations:read',
+        'reservations:write',
+        'reservations:delete',
+        'customers:read',
+        'customers:write',
+        'customers:delete',
+        'reports:read',
+        'settings:read',
+        'settings:write',
+        'users:read',
+        'users:write',
+      ],
+      manager: [
+        'products:read',
+        'products:write',
+        'inventory:read',
+        'inventory:write',
+        'reservations:read',
+        'reservations:write',
+        'customers:read',
+        'customers:write',
+        'reports:read',
+      ],
+      staff: [
+        'products:read',
+        'inventory:read',
+        'reservations:read',
+        'reservations:write',
+        'customers:read',
+      ],
+    };
 
     const userData = {
       ...user,
-      permissions: (permissionsMap as any)[user.role] || []
+      permissions: (permissionsMap as any)[user.role] || [],
     };
 
     return {
@@ -205,11 +261,11 @@ export class AuthService {
         lastName: true,
         role: true,
         tenantId: true,
-      }
+      },
     });
-    
-    if(!user) throw new UnauthorizedException();
-    
+
+    if (!user) throw new UnauthorizedException();
+
     return user;
   }
 }

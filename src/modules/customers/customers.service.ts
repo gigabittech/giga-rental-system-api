@@ -95,7 +95,7 @@ export class CustomersService {
   async getReservations(id: string, query: any) {
     const tenantId = this.tenantContext.getTenantId();
     await this.findOne(id);
-    
+
     const { page, limit } = query;
     const { take, skip } = paginate(page, limit);
 

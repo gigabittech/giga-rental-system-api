@@ -1,4 +1,9 @@
-import { Injectable, NestMiddleware, UnauthorizedException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  NestMiddleware,
+  UnauthorizedException,
+  Logger,
+} from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -25,11 +30,8 @@ export class TenantMiddleware implements NestMiddleware {
       try {
         const tenant = await this.prisma.tenant.findFirst({
           where: {
-            OR: [
-              { id: tenantIdOrSlug },
-              { slug: tenantIdOrSlug },
-            ]
-          }
+            OR: [{ id: tenantIdOrSlug }, { slug: tenantIdOrSlug }],
+          },
         });
 
         if (!tenant) {

@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { CreatePaymentDto } from './dto/create-payment.dto';
 import { PaymentQueryDto } from './dto/payment-query.dto';
@@ -36,10 +40,10 @@ export class PaymentsService {
 
       // Update reservation depositPaid if applicable
       if (amount >= reservation.depositAmount) {
-         await tx.reservation.update({
-           where: { id: reservationId },
-           data: { depositPaid: true }
-         });
+        await tx.reservation.update({
+          where: { id: reservationId },
+          data: { depositPaid: true },
+        });
       }
 
       return payment;

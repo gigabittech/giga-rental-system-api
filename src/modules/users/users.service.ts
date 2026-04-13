@@ -17,7 +17,7 @@ export class UsersService {
   async create(createUserDto: CreateUserDto) {
     const tenantId = this.tenantContext.getTenantId();
     const { password, ...rest } = createUserDto;
-    
+
     const hashedPassword = await bcrypt.hash(
       password,
       this.configService.get<number>('jwt.bcryptRounds', 12),
@@ -49,7 +49,7 @@ export class UsersService {
         tenantId: true,
         createdAt: true,
         updatedAt: true,
-      }
+      },
     });
     return users;
   }
@@ -59,11 +59,11 @@ export class UsersService {
     const user = await this.prisma.user.findUnique({
       where: { id },
     });
-    
+
     if (!user || user.tenantId !== tenantId) {
       throw new NotFoundException('User not found');
     }
-    
+
     const { password, refreshToken, ...result } = user;
     return result;
   }
@@ -72,8 +72,8 @@ export class UsersService {
     const tenantId = this.tenantContext.getTenantId();
     await this.findOne(id); // Check existence in tenant
 
-    let updateData: any = { ...updateUserDto };
-    
+    const updateData: any = { ...updateUserDto };
+
     if (updateUserDto.password) {
       updateData.password = await bcrypt.hash(
         updateUserDto.password,

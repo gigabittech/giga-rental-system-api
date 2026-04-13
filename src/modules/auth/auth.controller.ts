@@ -1,4 +1,14 @@
-import { Controller, Post, Body, UseGuards, Get, Patch, Req, UsePipes, ValidationPipe } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  UseGuards,
+  Get,
+  Patch,
+  Req,
+  UsePipes,
+  ValidationPipe,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -28,7 +38,10 @@ export class AuthController {
   @UseGuards(JwtRefreshGuard)
   @Post('refresh')
   refresh(@CurrentUser() user: any, @Body() refreshTokenDto: RefreshTokenDto) {
-    return this.authService.refreshTokens(user.id, refreshTokenDto.refreshToken);
+    return this.authService.refreshTokens(
+      user.id,
+      refreshTokenDto.refreshToken,
+    );
   }
 
   @ApiBearerAuth()

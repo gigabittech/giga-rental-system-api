@@ -1,6 +1,6 @@
 export interface PaginationQuery {
-  page?: number;   // default: 1
-  limit?: number;  // default: 20, max: 100
+  page?: number; // default: 1
+  limit?: number; // default: 20, max: 100
 }
 
 export interface PaginatedResult<T> {
